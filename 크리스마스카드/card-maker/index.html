@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크리스마스 카드 만들기</title>
+<meta name="claude:search" content="A luxury Christmas card maker. You type the recipient, a message and your name, choose one of three styles (emerald and gold, burgundy and champagne, midnight and silver), and save the finished card as a PNG image. The card has gold-foil script lettering, a Christmas tree, wreath or snowflake, and twinkling sparkles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#08130F;--panel:rgba(255,255,255,.04);--ink:#F4ECD8;--line:#C9A24E;--acc:#E6C77A}
+:root[data-style=burgundy]{--bg:#1E050B;--line:#C8955A;--acc:#EBC48E;--ink:#F8EBDD}
+:root[data-style=midnight]{--bg:#070B16;--line:#AEB6C3;--acc:#D6DCE6;--ink:#EEF1F6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Nanum Myeongjo',serif;overflow-x:clip;transition:background .4s}
+main{max-width:1180px;margin:0 auto;padding:40px 20px 64px}
+header{text-align:center;margin-bottom:32px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px;font-weight:700}
+header p{margin:0;color:var(--acc);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:24px;display:flex;justify-content:center}
+@media(max-width:860px){.stage{position:static}}
+canvas{width:100%;max-width:520px;aspect-ratio:800/1080;height:auto;display:block;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)}
+.panel{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 45%,transparent);padding:28px;display:flex;flex-direction:column;gap:26px}
+h2{font-size:15px;margin:0 0 12px;color:var(--acc);font-weight:700;letter-spacing:.04em}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;font-size:15px;margin-bottom:12px;color:var(--acc);font-weight:700;letter-spacing:.04em}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:420px){.styles{grid-template-columns:minmax(0,1fr)}}
+.styles input{position:absolute;opacity:0;pointer-events:none}
+.styles label{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:1px solid rgba(255,255,255,.14);cursor:pointer;text-align:center;font-size:14px;line-height:1.35;min-height:44px;transition:border-color .2s,background .2s}
+.styles label b{font-size:15px}
+.styles small{opacity:.75;font-size:13px}
+.sw{width:46px;height:46px;border-radius:50%;border:2px solid}
+.styles input:checked+label{border-color:var(--acc);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--acc)}
+.styles input:focus-visible+label{outline:2px solid var(--acc);outline-offset:2px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:14px;opacity:.85}
+input[type=text],textarea{font:16px/1.6 'Nanum Myeongjo',serif;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);padding:12px 14px;border-radius:2px;width:100%}
+textarea{resize:vertical;min-height:132px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cnt{font-size:13px;opacity:.65;text-align:right}
+.note{font-size:13px;opacity:.65;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:700 16px 'Nanum Myeongjo',serif;min-height:48px;padding:0 26px;cursor:pointer;border-radius:2px;border:1px solid var(--acc)}
+#save{background:var(--acc);color:#141210;flex:1}
+#save:disabled{opacity:.45;cursor:default}
+#motion{background:transparent;color:var(--ink)}
+#status{font-size:14px;min-height:1.4em;margin:0;color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>크리스마스 카드 만들기</h1>
+    <p>Merry Christmas &amp; Happy New Year</p>
+  </header>
+  <div class="wrap">
+    <div class="stage"><canvas id="card" width="800" height="1080" role="img" aria-label="크리스마스 카드 미리보기"></canvas></div>
+    <form class="panel" id="form">
+      <fieldset>
+        <legend>카드 스타일</legend>
+        <div class="styles">
+          <input type="radio" name="style" id="s-emerald" value="emerald" checked>
+          <label for="s-emerald"><span class="sw" style="background:radial-gradient(circle at 35% 35%,#1d3d2f,#08130F);border-color:#C9A24E"></span><b>에메랄드 골드</b><small>골드 트리</small></label>
+          <input type="radio" name="style" id="s-burgundy" value="burgundy">
+          <label for="s-burgundy"><span class="sw" style="background:radial-gradient(circle at 35% 35%,#5e1426,#1E050B);border-color:#C8955A"></span><b>버건디 샴페인</b><small>로즈골드 리스</small></label>
+          <input type="radio" name="style" id="s-midnight" value="midnight">
+          <label for="s-midnight"><span class="sw" style="background:radial-gradient(circle at 35% 35%,#22304f,#070B16);border-color:#AEB6C3"></span><b>미드나잇 실버</b><small>실버 눈꽃</small></label>
+        </div>
+      </fieldset>
+      <div>
+        <h2>카드 내용</h2>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="f"><label for="to">받는 사람</label><input type="text" id="to" maxlength="20" value="소중한 당신"></div>
+          <div class="f"><label for="msg">메시지</label><textarea id="msg" maxlength="180">올 한 해도 곁에 있어 주어서 고마워요.
+따뜻한 불빛과 소복한 눈처럼 포근한 크리스마스 보내고,
+다가오는 새해에는 더 많이 웃는 날들이 가득하길 바라요.</textarea><div class="cnt" id="cnt"></div></div>
+          <div class="f"><label for="from">보내는 사람</label><input type="text" id="from" maxlength="20" value="" placeholder="이름을 적어 주세요"></div>
+          <p class="note">처음 들어 있는 문구는 예시예요. 자유롭게 바꿔 쓰세요.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="row">
+          <button type="button" id="save" disabled>이미지로 저장 (PNG)</button>
+          <button type="button" id="motion" aria-pressed="true">반짝임 멈추기</button>
+        </div>
+        <p id="status" role="status">저장 기능을 준비하고 있어요…</p>
+      </div>
+    </form>
+  </div>
+</main>
+<script>
+{
+const STYLES={
+  emerald:{bg1:'#163327',bg2:'#08130F',metal:['#A07A32','#F7E3A3','#C9A24E','#FFF6D6','#B88F3E','#F2D98C'],line:'#C9A24E',text:'#F4ECD8',acc:'#E6C77A',glint:'#FFF3C8',motif:'tree'},
+  burgundy:{bg1:'#5A1426',bg2:'#1E050B',metal:['#9E6B3A','#F6D9A8','#C8955A','#FFF0DA','#B07D45','#EBC48E'],line:'#C8955A',text:'#F8EBDD',acc:'#EBC48E',glint:'#FFE9CC',motif:'wreath'},
+  midnight:{bg1:'#1D2A47',bg2:'#070B16',metal:['#7E8796','#F4F6FA','#AEB6C3','#FFFFFF','#8C95A5','#DCE1EA'],line:'#AEB6C3',text:'#EEF1F6',acc:'#D6DCE6',glint:'#FFFFFF',motif:'snowflake'}
+};
+const W=800,H=1080,$=i=>document.getElementById(i);
+const cv=$('card'),ctx=cv.getContext('2d');
+const S=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+cv.width=W*S;cv.height=H*S;
+const rm=matchMedia('(prefers-reduced-motion: reduce)');
+let moving=!rm.matches;
+
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const dust=Array.from({length:44},()=>({x:rnd()*W,y:rnd()*H,r:.8+rnd()*1.6,v:8+rnd()*18,p:rnd()*6.28,a:.25+rnd()*.6}));
+const glints=[[90,150],[702,186],[160,420],[640,404],[78,724],[722,660],[250,250],[556,232],[112,962],[690,932],[232,512],[572,486],[400,72],[400,1010]].map(([x,y],i)=>({x,y,s:9+(i*5%4)*4,p:i*1.7,v:1.4+(i%4)*.45}));
+
+const data=()=>({st:STYLES[document.querySelector('input[name=style]:checked').value],to:$('to').value.trim(),msg:$('msg').value,from:$('from').value.trim()});
+
+function star4(c,x,y,s){c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s*.14,y-s*.14);c.lineTo(x+s,y);c.lineTo(x+s*.14,y+s*.14);c.lineTo(x,y+s);c.lineTo(x-s*.14,y+s*.14);c.lineTo(x-s,y);c.lineTo(x-s*.14,y-s*.14);c.closePath();c.fill()}
+function star5(c,x,y,R,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,d=i%2?r:R;c[i?'lineTo':'moveTo'](x+Math.cos(a)*d,y+Math.sin(a)*d)}c.closePath()}
+function diamond(c,x,y,s){c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s,y);c.lineTo(x,y+s);c.lineTo(x-s,y);c.closePath();c.fill()}
+function metalGrad(c,st,x0,y0,x1,y1){const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,st.metal[1]);g.addColorStop(.5,st.metal[2]);g.addColorStop(1,st.metal[5]);return g}
+function halo(c,st,x,y,r,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,st.glint);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=a;c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.29);c.fill();c.globalAlpha=1}
+
+function wrap(c,text,max){const out=[];for(const para of text.split('\n')){if(!para.trim()){out.push('');continue}let line='';for(const w of para.split(/\s+/).filter(Boolean)){const t=line?line+' '+w:w;if(c.measureText(t).width<=max){line=t;continue}if(line)out.push(line);if(c.measureText(w).width>max){let cur='';for(const ch of w){if(c.measureText(cur+ch).width>max){out.push(cur);cur=ch}else cur+=ch}line=cur}else line=w}out.push(line)}while(out.length&&out[out.length-1]==='')out.pop();return out}
+
+function tree(c,st,t,pulse){
+  c.save();c.translate(270,150);
+  halo(c,st,130,31,40,.55+.35*pulse);
+  c.strokeStyle=st.metal[5];c.lineWidth=.9;c.globalAlpha=.8;c.beginPath();
+  [[130,0,130,9],[96,31,105,31],[155,31,164,31],[108,9,114,15],[152,9,146,15]].forEach(([a,b,d,e])=>{c.moveTo(a,b);c.lineTo(d,e)});c.stroke();c.globalAlpha=1;
+  c.shadowColor=st.glint;c.shadowBlur=10;
+  c.fillStyle=metalGrad(c,st,110,12,150,48);star5(c,130,31,17,7);c.fill();
+  const p=new Path2D('M130 56 L94 110 L110 110 L72 168 L92 168 L48 238 L212 238 L168 168 L188 168 L150 110 L166 110 Z');
+  c.globalAlpha=.07;c.fillStyle=st.line;c.fill(p);c.globalAlpha=1;
+  c.strokeStyle=metalGrad(c,st,48,56,212,238);c.lineWidth=1.8;c.lineJoin='round';c.stroke(p);
+  c.shadowBlur=0;c.setLineDash([2,4]);c.lineWidth=.9;c.strokeStyle=st.line;
+  ['M104 98 Q130 114 158 96','M86 154 Q130 178 176 150','M64 216 Q130 246 198 210'].forEach(d=>c.stroke(new Path2D(d)));c.setLineDash([]);
+  c.shadowBlur=8;
+  [[118,90,3.5],[146,130,4],[102,140,3],[130,164,4.5],[164,192,3.5],[92,202,4],[134,220,3],[178,226,3]].forEach(([x,y,r],i)=>{c.globalAlpha=i%2?1:.55+.45*pulse;c.fillStyle=st.metal[i%2?2:3];c.beginPath();c.arc(x,y,r,0,6.29);c.fill()});
+  c.globalAlpha=1;c.shadowBlur=0;
+  c.strokeStyle=st.metal[2];c.lineWidth=1.5;c.stroke(new Path2D('M122 238 V258 H138 V238'));
+  c.lineWidth=.9;c.beginPath();c.moveTo(30,268);c.lineTo(230,268);c.stroke();
+  c.fillStyle=st.acc;diamond(c,130,268,5);
+  c.restore();
+}
+function wreath(c,st,t,pulse){
+  const cx=400,cy=292,R=104;
+  c.save();
+  halo(c,st,cx,cy,150,.12+.08*pulse);
+  c.strokeStyle=st.line;c.lineWidth=.8;c.globalAlpha=.6;
+  c.beginPath();c.arc(cx,cy,R-20,0,6.29);c.stroke();c.beginPath();c.arc(cx,cy,R+20,0,6.29);c.stroke();c.globalAlpha=1;
+  const g=metalGrad(c,st,cx-R,cy-R,cx+R,cy+R);
+  c.shadowColor=st.glint;c.shadowBlur=6;
+  for(let i=0;i<32;i++){
+    const a=i/32*Math.PI*2,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
+    for(const s of[-1,1]){c.save();c.translate(x,y);c.rotate(a+Math.PI/2+s*.55);c.beginPath();c.ellipse(0,-11,4.6,12,0,0,6.29);c.globalAlpha=.1;c.fillStyle=st.line;c.fill();c.globalAlpha=1;c.strokeStyle=g;c.lineWidth=1.2;c.stroke();c.restore()}
+  }
+  for(let i=0;i<32;i+=3){const a=i/32*Math.PI*2+.1,x=cx+Math.cos(a)*(R+3),y=cy+Math.sin(a)*(R+3);c.globalAlpha=i%2?1:.55+.45*pulse;c.fillStyle=st.metal[3];c.beginPath();c.arc(x,y,3.4,0,6.29);c.fill()}
+  c.globalAlpha=1;
+  c.save();c.translate(cx,cy+R+4);c.strokeStyle=g;c.lineWidth=1.8;
+  c.fillStyle=st.bg2;c.beginPath();c.arc(0,0,22,0,6.29);c.globalAlpha=.85;c.fill();c.globalAlpha=1;
+  ['M0 0 C -34 -30 -58 -4 -44 12 C -32 22 -12 10 0 0','M0 0 C 34 -30 58 -4 44 12 C 32 22 12 10 0 0','M0 0 C -6 18 -14 34 -22 50','M0 0 C 6 18 14 34 24 48'].forEach(d=>c.stroke(new Path2D(d)));
+  c.fillStyle=st.metal[1];c.beginPath();c.arc(0,0,5,0,6.29);c.fill();c.restore();
+  c.fillStyle=metalGrad(c,st,cx-14,cy-R-36,cx+14,cy-R-8);star5(c,cx,cy-R-24,15,6);c.fill();
+  c.shadowBlur=0;
+  c.font='italic 500 34px "Cormorant Garamond"';c.textAlign='center';c.fillStyle=st.acc;c.fillText('Noël',cx,cy+10);
+  c.restore();
+}
+function snowflake(c,st,t,pulse,still){
+  const cx=400,cy=290;
+  c.save();halo(c,st,cx,cy,160,.12+.1*pulse);
+  c.translate(cx,cy);c.rotate(still?0:t*.04);
+  c.strokeStyle=metalGrad(c,st,-120,-120,120,120);c.lineCap='round';c.lineJoin='round';
+  c.shadowColor=st.glint;c.shadowBlur=10;
+  for(let k=0;k<6;k++){
+    c.save();c.rotate(k*Math.PI/3);c.lineWidth=2;
+    c.beginPath();c.moveTo(0,-26);c.lineTo(0,-122);
+    [[44,30],[72,24],[98,15]].forEach(([d,L])=>{c.moveTo(0,-d);c.lineTo(L*.866,-d-L*.5);c.moveTo(0,-d);c.lineTo(-L*.866,-d-L*.5)});
+    c.stroke();
+    c.lineWidth=1;c.beginPath();c.moveTo(0,-58);c.lineTo(9,-64);c.lineTo(0,-70);c.lineTo(-9,-64);c.closePath();c.stroke();
+    c.fillStyle=st.metal[3];diamond(c,0,-128,5);
+    c.restore();
+  }
+  c.lineWidth=1.6;c.beginPath();for(let i=0;i<7;i++){const a=i*Math.PI/3-Math.PI/2;c[i?'lineTo':'moveTo'](Math.cos(a)*24,Math.sin(a)*24)}c.stroke();
+  c.fillStyle=st.metal[3];c.globalAlpha=.6+.4*pulse;star4(c,0,0,12);c.globalAlpha=1;
+  c.restore();
+}
+function corner(c,st){c.strokeStyle=st.line;c.lineWidth=1.2;c.stroke(new Path2D('M8 56 V18 Q8 8 18 8 H56'));c.lineWidth=.6;c.stroke(new Path2D('M16 56 V24 Q16 16 24 16 H56'));c.fillStyle=st.acc;diamond(c,8,8,5.5)}
+function spaced(c,txt,x,y,sp){if('letterSpacing' in c){c.letterSpacing=sp+'px';c.fillText(txt,x+sp/2,y);c.letterSpacing='0px'}else c.fillText(txt,x,y)}
+
+function draw(c,t,scale,still){
+  const d=data(),st=d.st,pulse=still?1:.5+.5*Math.sin(t*1.6);
+  c.setTransform(scale,0,0,scale,0,0);c.textAlign='center';c.textBaseline='alphabetic';
+  const bg=c.createRadialGradient(400,380,0,400,380,760);bg.addColorStop(0,st.bg1);bg.addColorStop(1,st.bg2);c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.fillStyle=st.glint;c.shadowColor=st.glint;c.shadowBlur=6;
+  for(const p of dust){const y=still?p.y:((p.y-t*p.v)%H+H)%H,x=p.x+(still?0:Math.sin(t*.5+p.p)*8);c.globalAlpha=p.a;c.beginPath();c.arc(x,y,p.r,0,6.29);c.fill()}
+  c.globalAlpha=1;c.shadowBlur=0;
+  c.strokeStyle=st.line;c.lineWidth=1;c.strokeRect(28.5,28.5,W-57,H-57);c.globalAlpha=.5;c.lineWidth=.6;c.strokeRect(36.5,36.5,W-73,H-73);c.globalAlpha=1;
+  [[20,20,1,1],[W-20,20,-1,1],[20,H-20,1,-1],[W-20,H-20,-1,-1]].forEach(([x,y,sx,sy])=>{c.save();c.translate(x,y);c.scale(sx,sy);corner(c,st);c.restore()});
+  c.font='500 15px "Cormorant Garamond"';c.fillStyle=st.acc;spaced(c,'MMXXVI',400,116,7);
+  c.strokeStyle=st.line;c.lineWidth=1;c.beginPath();c.moveTo(310,111);c.lineTo(360,111);c.moveTo(440,111);c.lineTo(490,111);c.stroke();
+  if(st.motif==='tree')tree(c,st,t,pulse);else if(st.motif==='wreath')wreath(c,st,t,pulse);else snowflake(c,st,t,pulse,still);
+  c.font='92px "Pinyon Script"';
+  const span=640,off=still?span*.35:(t*70)%span,x0=80-off,g=c.createLinearGradient(x0,0,x0+span*2,0);
+  const m=st.metal;[m[0],m[1],m[2],m[3],m[4],m[5],m[0],m[1],m[2],m[3],m[4],m[5],m[0]].forEach((col,i)=>g.addColorStop(i/12,col));
+  c.fillStyle=g;c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=14;c.shadowOffsetY=4;c.fillText('Merry Christmas',400,538);
+  c.shadowBlur=0;c.shadowOffsetY=0;
+  c.font='700 26px "Nanum Myeongjo"';c.fillStyle=st.text;spaced(c,'메리 크리스마스',400,590,8);
+  c.strokeStyle=st.line;c.beginPath();c.moveTo(260,632);c.lineTo(386,632);c.moveTo(414,632);c.lineTo(540,632);c.stroke();c.fillStyle=st.acc;diamond(c,400,632,5);
+  c.font='19px "Nanum Myeongjo"';
+  let lines=wrap(c,d.msg,560);if(lines.length>7){lines=lines.slice(0,7);lines[6]=lines[6].replace(/.$/,'…')}
+  const LH=34,blockH=30+18+lines.length*LH+14+30;let y=Math.max(668,835-blockH/2)+24;
+  c.font='italic 500 25px "Cormorant Garamond"';c.fillStyle=st.acc;c.fillText('To. '+(d.to||''),400,y);
+  y+=18+LH-8;c.font='19px "Nanum Myeongjo"';c.fillStyle=st.text;
+  for(const l of lines){c.fillText(l,400,y);y+=LH}
+  y+=14;c.font='italic 500 25px "Cormorant Garamond"';c.fillStyle=st.acc;c.fillText('From. '+(d.from||''),400,Math.min(y,1004));
+  c.fillStyle=st.glint;c.shadowColor=st.glint;c.shadowBlur=10;
+  for(const q of glints){const k=still?(.55+.45*Math.abs(Math.sin(q.p))):.3+.7*(.5+.5*Math.sin(t*q.v+q.p));c.globalAlpha=k;star4(c,q.x,q.y,q.s*k)}
+  c.globalAlpha=1;c.shadowBlur=0;
+}
+
+let raf=0;
+function frame(ts){draw(ctx,ts/1000,S,false);raf=requestAnimationFrame(frame)}
+function render(){cancelAnimationFrame(raf);if(moving)raf=requestAnimationFrame(frame);else draw(ctx,0,S,true)}
+function setMotion(on){moving=on;$('motion').textContent=on?'반짝임 멈추기':'반짝임 켜기';$('motion').setAttribute('aria-pressed',String(on));render()}
+rm.addEventListener('change',e=>setMotion(!e.matches));
+$('motion').addEventListener('click',()=>setMotion(!moving));
+
+function sync(){
+  const v=document.querySelector('input[name=style]:checked').value;
+  document.documentElement.dataset.style=v;
+  $('cnt').textContent=$('msg').value.length+' / 180';
+  const d=data();cv.setAttribute('aria-label','크리스마스 카드 미리보기. To. '+d.to+'. '+d.msg.replace(/\n/g,' ')+' From. '+d.from);
+  if(!moving)draw(ctx,0,S,true);
+}
+$('form').addEventListener('input',sync);$('form').addEventListener('change',sync);
+$('form').addEventListener('submit',e=>e.preventDefault());
+
+Promise.all(['92px "Pinyon Script"','19px "Nanum Myeongjo"','700 26px "Nanum Myeongjo"','italic 500 25px "Cormorant Garamond"','500 15px "Cormorant Garamond"'].map(f=>document.fonts.load(f,'Merry 메리 To'))).catch(()=>{}).then(()=>{sync();render()});
+sync();render();
+
+const status=$('status'),btn=$('save');let dl=null;
+(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).then(d=>{
+  dl=d;
+  if(d){btn.disabled=false;status.textContent='카드를 다 쓰셨으면 이미지로 저장하세요.'}
+  else status.textContent='이 화면에서는 이미지 저장을 쓸 수 없어요. claude.ai에서 이 페이지를 열면 저장할 수 있어요.';
+}).catch(()=>{status.textContent='이 화면에서는 이미지 저장을 쓸 수 없어요.'});
+
+btn.addEventListener('click',async()=>{
+  if(!dl)return;
+  btn.disabled=true;status.textContent='이미지를 만들고 있어요…';
+  try{
+    const off=document.createElement('canvas');off.width=W*2;off.height=H*2;
+    draw(off.getContext('2d'),0,2,true);
+    const blob=await new Promise((res,rej)=>off.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png'));
+    const name=$('to').value.trim().replace(/[\\/:*?"<>|]/g,'');
+    await dl.save({filename:'크리스마스카드'+(name?'-'+name:'')+'.png',data:blob});
+    status.textContent='저장했어요. 메리 크리스마스!';
+  }catch(e){
+    const c=e&&e.code;
+    status.textContent=c==='declined'?'저장을 취소했어요.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':c==='host_unavailable'?'이 앱에서는 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 주세요.':'저장하지 못했어요. 다시 시도해 주세요.';
+  }finally{btn.disabled=!dl}
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안녕하세요, 클로드코드!</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+html,body{margin:0;height:100%}
+body{
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,#ff5fa2 0%,#e0177a 45%,#7a0a45 100%);
+  font-family:Jua,"Malgun Gothic",sans-serif;
+  overflow:hidden;
+}
+h1{
+  margin:0;padding:0 16px;text-align:center;
+  font-size:clamp(32px,7vw,80px);font-weight:400;line-height:1.1;
+  color:#fff0f7;
+  text-shadow:0 0 8px #ff9cc9,0 0 22px #ff3d96,0 0 48px #ff1f84,4px 4px 0 #8c0c50;
+  animation:glow 2.4s ease-in-out infinite alternate;
+}
+@keyframes glow{
+  from{text-shadow:0 0 6px #ff9cc9,0 0 16px #ff3d96,0 0 32px #ff1f84,4px 4px 0 #8c0c50}
+  to{text-shadow:0 0 12px #ffc2de,0 0 32px #ff5fa8,0 0 70px #ff1f84,4px 4px 0 #8c0c50}
+}
+main{text-align:center;position:relative;z-index:2}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#clock{
+  margin:24px 0 0;
+  font-size:clamp(18px,3vw,32px);
+  color:#ffd6ea;
+  letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 10px #ff3d96;
+}
+.deco{
+  position:fixed;top:clamp(40px,8vh,110px);left:clamp(40px,8vw,140px);z-index:2;
+  width:clamp(140px,24vw,280px);height:auto;
+  animation:bob 3s ease-in-out infinite;
+}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.nose{animation:blink 1.2s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.6}}
+.world{
+  position:fixed;top:clamp(16px,3vh,32px);right:clamp(16px,4vw,60px);z-index:3;
+  display:flex;gap:12px;
+}
+.city{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 16px 10px 10px;border-radius:20px;
+  background:rgba(255,255,255,.14);border:2px solid rgba(255,220,238,.55);
+  box-shadow:0 0 18px rgba(255,61,150,.45);
+  color:#fff0f7;
+}
+.city svg{width:64px;height:64px;flex:none}
+.city b{display:block;font-weight:400;font-size:20px;line-height:1.1;text-shadow:0 0 8px #ff3d96}
+.city span{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:#ffd6ea}
+.city small{display:block;font-size:13px;color:#ffc2de;opacity:.9}
+@media(max-width:900px){
+  .world{left:50%;right:auto;transform:translateX(-50%);gap:8px}
+  .city{flex-direction:column;gap:4px;padding:8px 10px;text-align:center}
+  .city svg{width:48px;height:48px}
+  .deco{top:200px;width:clamp(120px,22vw,180px)}
+}
+@media(prefers-reduced-motion:reduce){h1,.deco,.nose{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg class="deco" viewBox="0 0 260 165" role="img" aria-label="산타클로스와 루돌프">
+  <!-- 바닥 그림자 -->
+  <ellipse cx="70" cy="156" rx="40" ry="6" fill="#5a0632" opacity=".35"/>
+  <ellipse cx="192" cy="158" rx="38" ry="6" fill="#5a0632" opacity=".35"/>
+
+  <!-- 산타 -->
+  <ellipse cx="70" cy="124" rx="38" ry="32" fill="#d8202f"/>
+  <rect x="66" y="94" width="8" height="24" fill="#fff"/>
+  <rect x="32" y="117" width="76" height="10" fill="#2b1a12"/>
+  <rect x="62" y="114" width="16" height="16" rx="2" fill="none" stroke="#f5c542" stroke-width="3"/>
+  <circle cx="34" cy="112" r="9" fill="#2b1a12"/>
+  <circle cx="106" cy="112" r="9" fill="#2b1a12"/>
+  <circle cx="70" cy="70" r="24" fill="#ffd7c2"/>
+  <path d="M46 70 Q44 102 70 106 Q96 102 94 70 Q88 88 70 88 Q52 88 46 70Z" fill="#fff"/>
+  <ellipse cx="63" cy="83" rx="9" ry="5" fill="#fff"/>
+  <ellipse cx="77" cy="83" rx="9" ry="5" fill="#fff"/>
+  <circle cx="70" cy="78" r="4.5" fill="#f29a8e"/>
+  <circle cx="61" cy="68" r="3" fill="#2b1a12"/>
+  <circle cx="79" cy="68" r="3" fill="#2b1a12"/>
+  <circle cx="55" cy="76" r="5" fill="#ff9aa8" opacity=".7"/>
+  <circle cx="85" cy="76" r="5" fill="#ff9aa8" opacity=".7"/>
+  <path d="M46 58 Q56 22 84 26 Q104 30 112 50 L100 56 Q94 42 84 42 Q92 50 94 58Z" fill="#d8202f"/>
+  <rect x="42" y="52" width="56" height="12" rx="6" fill="#fff"/>
+  <circle cx="106" cy="54" r="8" fill="#fff"/>
+
+  <!-- 루돌프 -->
+  <path d="M174 62 L162 36 M166 46 L151 41 M163 39 L168 26 M206 62 L218 36 M214 46 L229 41 M217 39 L212 26" stroke="#7a4a26" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <rect x="172" y="138" width="10" height="18" rx="4" fill="#7a4a26"/>
+  <rect x="202" y="138" width="10" height="18" rx="4" fill="#7a4a26"/>
+  <ellipse cx="192" cy="128" rx="34" ry="24" fill="#a0663a"/>
+  <ellipse cx="192" cy="135" rx="18" ry="12" fill="#e8c59a"/>
+  <ellipse cx="166" cy="70" rx="10" ry="5" transform="rotate(-25 166 70)" fill="#a0663a"/>
+  <ellipse cx="214" cy="70" rx="10" ry="5" transform="rotate(25 214 70)" fill="#a0663a"/>
+  <circle cx="190" cy="80" r="24" fill="#a0663a"/>
+  <ellipse cx="190" cy="93" rx="15" ry="11" fill="#e8c59a"/>
+  <circle cx="182" cy="76" r="3.5" fill="#2b1a12"/>
+  <circle cx="198" cy="76" r="3.5" fill="#2b1a12"/>
+  <circle cx="183" cy="74.8" r="1.2" fill="#fff"/>
+  <circle cx="199" cy="74.8" r="1.2" fill="#fff"/>
+  <circle cx="174" cy="86" r="4.5" fill="#ff9aa8" opacity=".7"/>
+  <circle cx="206" cy="86" r="4.5" fill="#ff9aa8" opacity=".7"/>
+  <circle class="nose" cx="190" cy="89" r="13" fill="#ff2b3a" opacity=".25"/>
+  <circle cx="190" cy="89" r="7" fill="#ff2b3a"/>
+  <circle cx="187.5" cy="86.5" r="2" fill="#fff"/>
+  <path d="M184 98 Q190 102 196 98" stroke="#2b1a12" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="190" cy="106" r="5" fill="#f5c542"/>
+
+  <!-- 반짝이 -->
+  <path d="M130 20 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#fff" opacity=".9"/>
+  <path d="M244 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fff" opacity=".8"/>
+  <path d="M18 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fff" opacity=".8"/>
+</svg>
+<div id="world" class="world" aria-label="세계 시계"></div>
+<main>
+<h1>안녕하세요, 클로드코드!</h1>
+<p id="clock"></p>
+</main>
+<script>
+{
+const CITIES=[['서울','Asia/Seoul'],['뉴욕','America/New_York'],['런던','Europe/London']];
+const box=document.getElementById('world');
+const ticks=[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,l=i%3?40:36;return`<line x1="${50+Math.sin(a)*l}" y1="${50-Math.cos(a)*l}" x2="${50+Math.sin(a)*44}" y2="${50-Math.cos(a)*44}" stroke="#c2185b" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}).join('');
+box.innerHTML=CITIES.map(([name],i)=>`<div class="city">
+<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="50" r="48" fill="#fff0f7" stroke="#ff7fb6" stroke-width="3"/>${ticks}
+<line id="h${i}" x1="50" y1="50" x2="50" y2="28" stroke="#8c0c50" stroke-width="6" stroke-linecap="round"/>
+<line id="m${i}" x1="50" y1="50" x2="50" y2="16" stroke="#8c0c50" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ff1f84"/></svg>
+<div><b>${name}</b><span id="t${i}"></span><small id="d${i}"></small></div></div>`).join('');
+const parts=(tz,opt)=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',...opt}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+const fmts=CITIES.map(([,tz])=>[
+  new Intl.DateTimeFormat('ko-KR',{timeZone:tz,hour:'2-digit',minute:'2-digit'}),
+  new Intl.DateTimeFormat('ko-KR',{timeZone:tz,month:'long',day:'numeric',weekday:'short'})]);
+const run=()=>{
+  const now=new Date();
+  CITIES.forEach(([,tz],i)=>{
+    const p=parts(tz,{hour:'numeric',minute:'numeric',second:'numeric'});
+    const h=+p.hour%12,m=+p.minute,s=+p.second;
+    document.getElementById('h'+i).setAttribute('transform',`rotate(${h*30+m/2} 50 50)`);
+    document.getElementById('m'+i).setAttribute('transform',`rotate(${m*6+s/10} 50 50)`);
+    document.getElementById('t'+i).textContent=fmts[i][0].format(now);
+    document.getElementById('d'+i).textContent=fmts[i][1].format(now);
+  });
+};
+run();setInterval(run,1000);
+}
+{
+const el=document.getElementById('clock');
+const fmt=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const tick=()=>{el.textContent=fmt.format(new Date())};
+tick();setInterval(tick,1000);
+}
+{
+const cv=document.getElementById('snow'),ctx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w,h,flakes=[];
+const make=top=>({x:Math.random()*w,y:top?-10:Math.random()*h,r:1+Math.random()*3.5,s:.4+Math.random()*1.2,d:Math.random()*Math.PI*2,a:.5+Math.random()*.5});
+const size=()=>{
+  const dpr=devicePixelRatio||1;
+  w=innerWidth;h=innerHeight;
+  cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.round(w*h/9000);
+  while(flakes.length<n)flakes.push(make(false));
+  flakes.length=n;
+};
+const draw=()=>{
+  ctx.clearRect(0,0,w,h);
+  for(const f of flakes){
+    if(!still){
+      f.d+=.01;f.y+=f.s;f.x+=Math.sin(f.d)*.5;
+      if(f.y>h+10)Object.assign(f,make(true));
+      if(f.x>w+10)f.x=-10;else if(f.x<-10)f.x=w+10;
+    }
+    ctx.globalAlpha=f.a;ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+  }
+  if(!still)requestAnimationFrame(draw);
+};
+addEventListener('resize',size);
+size();draw();
+}
+</script>
+</body>
+</html>

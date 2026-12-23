@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Portfolio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="eyebrow">Claude Study · Game Portfolio</div>
+  <h1>웹 브라우저 게임 2선</h1>
+  <p>설치 없이 브라우저에서 바로 실행되는 게임 두 개입니다. 아래 화면에서 바로 플레이할 수 있고, 게임 화면을 한 번 클릭하면 키보드 조작이 적용됩니다.</p>
+  <div class="stats">
+    <div><b>2</b>프로젝트</div>
+    <div><b>2D · 3D</b>장르</div>
+    <div><b>0</b>빌드 도구</div>
+    <div><b>HTML5 / Three.js</b>기술</div>
+  </div>
+</header>
+
+<main>
+  <!-- 벽돌깨기 -->
+  <article class="card brick">
+    <div class="frame">
+      <span class="hint">클릭해서 플레이</span>
+      <iframe src="my-arcade/game.html" title="벽돌깨기" loading="lazy"></iframe>
+    </div>
+    <div class="body">
+      <div class="title-row">
+        <h2>벽돌깨기</h2>
+        <span class="tag">2D 아케이드 · my-arcade/game.html</span>
+      </div>
+      <p class="desc">고전 아케이드 스타일의 벽돌깨기. 패들로 공을 튕겨 무지개색 벽돌 6줄을 깨고 3단계를 클리어하세요.</p>
+      <div class="chips"><span>HTML5 Canvas</span><span>Vanilla JS</span><span>Web Audio</span><span>단일 파일</span></div>
+      <h3>주요 기능</h3>
+      <ul>
+        <li>3단계 레벨, 목숨 3개, 벽돌별 점수</li>
+        <li>Web Audio로 직접 합성한 8비트 효과음</li>
+        <li>일시정지, 게임 오버 / 승리 화면</li>
+      </ul>
+      <h3>조작</h3>
+      <div class="keys">
+        <span><kbd>←</kbd> <kbd>→</kbd> / 마우스</span><span>패들 이동</span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="my-arcade/game.html" target="_blank">새 창에서 플레이</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- 3D 레이싱 -->
+  <article class="card moto">
+    <div class="frame">
+      <span class="hint">클릭해서 플레이</span>
+      <iframe src="3D_Game/index.html" title="Night City Moto Racing" loading="lazy" allow="fullscreen"></iframe>
+    </div>
+    <div class="body">
+      <div class="title-row">
+        <h2>Night City Moto Racing</h2>
+        <span class="tag">3D 레이싱 · 3D_Game/</span>
+      </div>
+      <p class="desc">불꽃놀이가 터지는 밤의 도시를 질주하는 3D 오토바이 레이싱. AI 라이더 3명과 3바퀴 승부를 겨룹니다.</p>
+      <div class="chips"><span>Three.js</span><span>ES Modules</span><span>UnrealBloom</span><span>파티클</span><span>11개 모듈</span></div>
+      <h3>주요 기능</h3>
+      <ul>
+        <li>아케이드 물리, 커브 린(기울기) 연출, 부드러운 추적 카메라</li>
+        <li>AI 라이더 3명 (경로 추종 + 러버밴딩), 실시간 순위·미니맵</li>
+        <li>네온 빌딩·가로등의 밤 도시, 무작위 불꽃놀이와 블룸</li>
+        <li>속도감 연출: FOV 변화, 카메라 흔들림, 스피드 라인, 후미등 잔상</li>
+      </ul>
+      <h3>조작</h3>
+      <div class="keys">
+        <span><kbd>W</kbd> / <kbd>↑</kbd></span><span>가속</span>
+        <span><kbd>S</kbd> / <kbd>↓</kbd></span><span>브레이크 / 후진</span>
+        <span><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd></span><span>조향</span>
+        <span><kbd>R</kbd></span><span>트랙으로 복귀</span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="3D_Game/index.html" target="_blank">새 창에서 플레이</a>
+        <a class="btn ghost" href="3D_Game/index.html?autopilot" target="_blank">자동 주행 데모</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer>Made with Claude Code · 2026</footer>
+<script src="script.js"></script>
+</body>
+</html>

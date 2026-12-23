@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>3D 골프</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: sans-serif; }
+  #hud {
+    position: fixed; left: 16px; top: 12px; color: #fff; font-size: 18px; line-height: 1.6;
+    text-shadow: 0 0 4px #000; pointer-events: none;
+  }
+  #hud b { font-size: 26px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="hud"></div>
+<script type="module">
+import * as THREE from 'three';
+
+// =================== 기본 설정 ===================
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(devicePixelRatio);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fd4f5);
+scene.fog = new THREE.Fog(0x9fd4f5, 150, 450);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x4a7a3a, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.3);
+sun.position.set(30, 60, 20);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 150 });
+scene.add(sun, sun.target);
+
+// =================== 홀 데이터 ===================
+// 좌표: x = 좌우, z = 앞(-)/뒤(+), 1유닛 = 1m. 티는 항상 (0,0)
+const HOLES = [
+  { par: 4, fairway: [[0, -15], [0, -250]], fairwayW: 32, green: [0, -280], greenR: 13, cup: [2, -282] },
+];
+
+// 지형을 2D 캔버스에 그려서 땅 텍스처로 사용 (나중에 지형 판정에도 같은 캔버스 사용)
+const AREA = { x0: -100, x1: 100, z0: 30, z1: -370 };       // 200m x 400m
+const TEX_W = 1024, TEX_H = 2048;
+const PPM = TEX_W / (AREA.x1 - AREA.x0);                     // 1m당 픽셀
+const toPx = (x, z) => [(x - AREA.x0) * PPM, (AREA.z0 - z) * PPM];
+
+const COLORS = { rough: '#3f7d2f', fairway: '#62b548', fringe: '#6cc455', green: '#7fd86f', tee: '#68bd4e' };
+
+function paintHole(h) {
+  const cv = document.createElement('canvas');
+  cv.width = TEX_W; cv.height = TEX_H;
+  const g = cv.getContext('2d');
+  // 러프 + 잔디 얼룩
+  g.fillStyle = COLORS.rough; g.fillRect(0, 0, TEX_W, TEX_H);
+  for (let i = 0; i < 20000; i++) {
+    g.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.04)';
+    g.fillRect(Math.random() * TEX_W, Math.random() * TEX_H, 3, 3);
+  }
+  // 페어웨이: 경로를 두꺼운 선으로
+  g.lineCap = g.lineJoin = 'round';
+  g.strokeStyle = COLORS.fairway; g.lineWidth = h.fairwayW * PPM;
+  g.beginPath();
+  h.fairway.forEach(([x, z], i) => { const [px, pz] = toPx(x, z); i ? g.lineTo(px, pz) : g.moveTo(px, pz); });
+  g.stroke();
+  // 그린 (가장자리 프린지 + 그린)
+  const [gx, gz] = toPx(...h.green);
+  g.fillStyle = COLORS.fringe; g.beginPath(); g.arc(gx, gz, (h.greenR + 2) * PPM, 0, Math.PI * 2); g.fill();
+  g.fillStyle = COLORS.green;  g.beginPath(); g.arc(gx, gz, h.greenR * PPM, 0, Math.PI * 2); g.fill();
+  // 티 박스
+  const [tx, tz] = toPx(0, 0);
+  g.fillStyle = COLORS.tee; g.fillRect(tx - 5 * PPM, tz - 4 * PPM, 10 * PPM, 8 * PPM);
+  return cv;
+}
+
+// =================== 지형 / 오브젝트 ===================
+let holeObjs = new THREE.Group();
+scene.add(holeObjs);
+
+const groundTex = new THREE.CanvasTexture(document.createElement('canvas'));
+groundTex.colorSpace = THREE.SRGBColorSpace;
+groundTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(AREA.x1 - AREA.x0, AREA.z0 - AREA.z1),
+  new THREE.MeshLambertMaterial({ map: groundTex })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.set((AREA.x0 + AREA.x1) / 2, 0, (AREA.z0 + AREA.z1) / 2);
+ground.receiveShadow = true;
+scene.add(ground);
+// 코스 바깥의 넓은 땅
+const outer = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshLambertMaterial({ color: 0x356b28 }));
+outer.rotation.x = -Math.PI / 2; outer.position.y = -0.05;
+scene.add(outer);
+
+// 나무 (InstancedMesh: 기둥 + 잎)
+const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.4, 3, 6), new THREE.MeshLambertMaterial({ color: 0x6b4423 }), 200);
+const leaves = new THREE.InstancedMesh(new THREE.ConeGeometry(2.5, 7, 7), new THREE.MeshLambertMaterial({ color: 0x2d5e23 }), 200);
+trunks.castShadow = leaves.castShadow = true;
+scene.add(trunks, leaves);
+
+// 공
+const BALL_R = 0.12;                                          // 보이게 실제보다 크게
+const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 20, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
+ball.castShadow = true;
+scene.add(ball);
+
+// 홀 하나를 화면에 구성
+function distToPath(x, z, pts) {                              // 점과 꺾은선 사이 거리
+  let best = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    const dx = bx - ax, dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    best = Math.min(best, Math.hypot(x - ax - t * dx, z - az - t * dz));
+  }
+  return best;
+}
+let hole;
+function loadHole(i) {
+  hole = HOLES[i];
+  scene.remove(holeObjs);
+  holeObjs = new THREE.Group();
+  scene.add(holeObjs);
+
+  groundTex.image = paintHole(hole);
+  groundTex.needsUpdate = true;
+
+  // 홀컵 + 깃발
+  const [cx, cz] = hole.cup;
+  const cup = new THREE.Mesh(new THREE.CircleGeometry(0.3, 20), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+  cup.rotation.x = -Math.PI / 2; cup.position.set(cx, 0.01, cz);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.6, 8), new THREE.MeshLambertMaterial({ color: 0xeeeeee }));
+  pole.position.set(cx, 1.3, cz); pole.castShadow = true;
+  const flagShape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.9, -0.3), new THREE.Vector2(0, -0.6)]);
+  const flag = new THREE.Mesh(new THREE.ShapeGeometry(flagShape), new THREE.MeshLambertMaterial({ color: 0xe8322a, side: THREE.DoubleSide }));
+  flag.position.set(cx + 0.03, 2.6, cz);
+  holeObjs.add(cup, pole, flag);
+
+  // 티 마커 2개
+  [-3, 3].forEach(x => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshLambertMaterial({ color: 0x2a7fff }));
+    m.position.set(x, 0.15, 0);
+    holeObjs.add(m);
+  });
+
+  // 나무: 페어웨이/그린에서 떨어진 곳에 랜덤 배치
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  let n = 0;
+  while (n < 200) {
+    const x = THREE.MathUtils.randFloat(AREA.x0 + 5, AREA.x1 - 5);
+    const z = THREE.MathUtils.randFloat(AREA.z1 + 5, AREA.z0 - 5);
+    if (distToPath(x, z, hole.fairway) < hole.fairwayW / 2 + 12) continue;
+    if (Math.hypot(x - hole.green[0], z - hole.green[1]) < hole.greenR + 12) continue;
+    if (Math.hypot(x, z) < 15) continue;
+    const k = THREE.MathUtils.randFloat(0.8, 1.5);
+    s.set(k, k, k);
+    m4.compose(p.set(x, 1.5 * k, z), q, s); trunks.setMatrixAt(n, m4);
+    m4.compose(p.set(x, (3 + 3.5) * k, z), q, s); leaves.setMatrixAt(n, m4);
+    n++;
+  }
+  trunks.instanceMatrix.needsUpdate = leaves.instanceMatrix.needsUpdate = true;
+
+  // 공을 티에
+  ball.position.set(0, BALL_R + 0.03, 0);
+  aimYaw = Math.atan2(-(cx - 0), -(cz - 0));                // 처음엔 깃발 방향
+  updateHud(i);
+}
+
+// =================== 3인칭 카메라 ===================
+let aimYaw = 0;                                               // 조준 방향 (0 = -Z)
+const camOffset = new THREE.Vector3();
+function updateCamera() {
+  const dir = new THREE.Vector3(-Math.sin(aimYaw), 0, -Math.cos(aimYaw));
+  camera.position.copy(ball.position).addScaledVector(dir, -7).add(camOffset.set(0, 2.6, 0));
+  camera.lookAt(ball.position.clone().addScaledVector(dir, 25));
+  sun.target.position.copy(ball.position);                    // 그림자가 공 주변에 생기도록
+  sun.position.copy(ball.position).add(camOffset.set(30, 60, 20));
+}
+
+// =================== HUD ===================
+const hudEl = document.getElementById('hud');
+function updateHud(i) {
+  const d = Math.hypot(ball.position.x - hole.cup[0], ball.position.z - hole.cup[1]);
+  hudEl.innerHTML = `<b>${i + 1}번 홀</b> · 파 ${hole.par}<br>핀까지 ${d.toFixed(0)}m`;
+}
+
+// =================== 루프 ===================
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+loadHole(0);
+renderer.setAnimationLoop(() => {
+  updateCamera();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
