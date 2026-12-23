@@ -4,87 +4,130 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Game Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Noto+Sans+KR:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="eyebrow">Claude Study · Game Portfolio</div>
-  <h1>웹 브라우저 게임 2선</h1>
-  <p>설치 없이 브라우저에서 바로 실행되는 게임 두 개입니다. 아래 화면에서 바로 플레이할 수 있고, 게임 화면을 한 번 클릭하면 키보드 조작이 적용됩니다.</p>
-  <div class="stats">
-    <div><b>2</b>프로젝트</div>
-    <div><b>2D · 3D</b>장르</div>
-    <div><b>0</b>빌드 도구</div>
-    <div><b>HTML5 / Three.js</b>기술</div>
+<nav class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top"><span class="brand-icon">▶</span><span class="brand-full">NIGHT CITY ARCADE</span><span class="brand-short">NIGHT CITY</span></a>
+    <div class="nav-links">
+      <a href="#featured">대표 게임</a>
+      <a href="#more">다른 작품</a>
+      <a class="nav-gh" href="https://github.com/moonshane80/my-arcade" target="_blank" rel="noopener">&lt;&gt; GitHub · my-arcade</a>
+    </div>
   </div>
+</nav>
+
+<header class="hero wrap" id="top">
+  <div class="hero-copy">
+    <span class="pill">⚡ CLAUDE CODE STUDY · 직장인의 브라우저 게임 모음</span>
+    <h1>PLAY IN THE<br class="m-br"> NEON DARK</h1>
+    <p class="lead">개발자가 아닌 직장인이 Claude Code로 공부하며 만든 웹 브라우저 게임 모음입니다.
+      설치나 빌드 도구 없이 순수 HTML·CSS·JavaScript만으로 빚어낸 4개의 게임과 3개의 실험작을 지금 바로 클릭해 플레이해 보세요.</p>
+    <div class="hero-actions">
+      <a class="btn btn-cyan" href="#featured">▶ 대표 게임 바로 플레이</a>
+      <a class="btn btn-dark" href="#more">전체 작품 7종 보기</a>
+    </div>
+  </div>
+  <aside class="status">
+    <div class="status-head"><span>ARCADE_STATUS // 2026</span><span class="pink">ZERO BUILD</span></div>
+    <div class="status-grid">
+      <div><b class="cyan">04</b>브라우저 게임</div>
+      <div><b class="pink">03</b>HTML 실험작</div>
+      <div><b class="amber">00</b>설치 · 빌드 도구</div>
+      <div><b>3D</b>Three.js · Canvas</div>
+    </div>
+  </aside>
 </header>
 
-<main>
-  <!-- 벽돌깨기 -->
-  <article class="card brick">
-    <div class="frame">
-      <span class="hint">클릭해서 플레이</span>
-      <iframe src="my-arcade/game.html" title="벽돌깨기" loading="lazy"></iframe>
-    </div>
-    <div class="body">
-      <div class="title-row">
-        <h2>벽돌깨기</h2>
-        <span class="tag">2D 아케이드 · my-arcade/game.html</span>
-      </div>
-      <p class="desc">고전 아케이드 스타일의 벽돌깨기. 패들로 공을 튕겨 무지개색 벽돌 6줄을 깨고 3단계를 클리어하세요.</p>
-      <div class="chips"><span>HTML5 Canvas</span><span>Vanilla JS</span><span>Web Audio</span><span>단일 파일</span></div>
-      <h3>주요 기능</h3>
-      <ul>
-        <li>3단계 레벨, 목숨 3개, 벽돌별 점수</li>
-        <li>Web Audio로 직접 합성한 8비트 효과음</li>
-        <li>일시정지, 게임 오버 / 승리 화면</li>
-      </ul>
-      <h3>조작</h3>
-      <div class="keys">
-        <span><kbd>←</kbd> <kbd>→</kbd> / 마우스</span><span>패들 이동</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="my-arcade/game.html" target="_blank">새 창에서 플레이</a>
-      </div>
-    </div>
-  </article>
+<div class="wrap">
+  <div class="mobile-note">
+    <b>데스크톱에서 가장 쾌적하게 플레이할 수 있어요</b>
+    대부분 키보드 조작 게임입니다. 모바일에서는 레이싱 ‘자동 주행 데모’와 카드 만들기를 바로 체험해 보세요.
+  </div>
+</div>
 
-  <!-- 3D 레이싱 -->
-  <article class="card moto">
-    <div class="frame">
-      <span class="hint">클릭해서 플레이</span>
-      <iframe src="3D_Game/index.html" title="Night City Moto Racing" loading="lazy" allow="fullscreen"></iframe>
+<main>
+  <section class="wrap section" id="featured">
+    <div class="section-head">
+      <div><span class="eyebrow cyan">FEATURED GAMES</span><h2>지금 바로 플레이할 수 있는 대표 작품</h2></div>
+      <span class="mono muted">LIVE GAME PREVIEW · 16:9</span>
     </div>
-    <div class="body">
-      <div class="title-row">
-        <h2>Night City Moto Racing</h2>
-        <span class="tag">3D 레이싱 · 3D_Game/</span>
-      </div>
-      <p class="desc">불꽃놀이가 터지는 밤의 도시를 질주하는 3D 오토바이 레이싱. AI 라이더 3명과 3바퀴 승부를 겨룹니다.</p>
-      <div class="chips"><span>Three.js</span><span>ES Modules</span><span>UnrealBloom</span><span>파티클</span><span>11개 모듈</span></div>
-      <h3>주요 기능</h3>
-      <ul>
-        <li>아케이드 물리, 커브 린(기울기) 연출, 부드러운 추적 카메라</li>
-        <li>AI 라이더 3명 (경로 추종 + 러버밴딩), 실시간 순위·미니맵</li>
-        <li>네온 빌딩·가로등의 밤 도시, 무작위 불꽃놀이와 블룸</li>
-        <li>속도감 연출: FOV 변화, 카메라 흔들림, 스피드 라인, 후미등 잔상</li>
-      </ul>
-      <h3>조작</h3>
-      <div class="keys">
-        <span><kbd>W</kbd> / <kbd>↑</kbd></span><span>가속</span>
-        <span><kbd>S</kbd> / <kbd>↓</kbd></span><span>브레이크 / 후진</span>
-        <span><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd></span><span>조향</span>
-        <span><kbd>R</kbd></span><span>트랙으로 복귀</span>
-      </div>
-      <div class="actions">
-        <a class="btn" href="3D_Game/index.html" target="_blank">새 창에서 플레이</a>
-        <a class="btn ghost" href="3D_Game/index.html?autopilot" target="_blank">자동 주행 데모</a>
-      </div>
+    <div class="featured-grid">
+      <article class="fcard moto">
+        <div class="frame">
+          <span class="path">3D_Game/index.html</span>
+          <iframe src="3D_Game/index.html?autopilot" title="Night City Moto Racing 미리보기" loading="lazy"></iframe>
+        </div>
+        <div class="fbody">
+          <div class="title-row"><h3 class="en">Night City Moto Racing</h3><span class="tag tag-cyan">3D 레이싱</span></div>
+          <p>불꽃놀이가 터지는 밤의 도시에서 AI 라이더 3명과 펼치는 3바퀴 승부. 네온 블룸 효과와 실시간 미니맵, 자동 주행 데모를 지원합니다.</p>
+          <div class="chips"><span>Three.js</span><span>Bloom FX</span><span>AI 3인 대전</span></div>
+          <div class="actions">
+            <a class="btn btn-cyan" href="3D_Game/index.html" target="_blank">▶ 플레이</a>
+            <a class="btn btn-outline-pink" href="3D_Game/index.html?autopilot" target="_blank">자동 주행 데모</a>
+            <details class="keys"><summary>⌨ 조작 키</summary>
+              <p><kbd>W</kbd>/<kbd>↑</kbd> 가속 · <kbd>S</kbd>/<kbd>↓</kbd> 브레이크 · <kbd>A</kbd><kbd>D</kbd> 조향 · <kbd>R</kbd> 복귀</p></details>
+          </div>
+        </div>
+      </article>
+      <article class="fcard brick">
+        <div class="frame" data-fit>
+          <span class="path amber-path">my-arcade/game.html</span>
+          <iframe src="my-arcade/game.html" title="벽돌깨기 미리보기" loading="lazy"></iframe>
+        </div>
+        <div class="fbody">
+          <div class="title-row"><h3>벽돌깨기</h3><span class="tag tag-amber">2D 아케이드</span></div>
+          <p>무지개색 벽돌 6줄을 깨뜨리는 3단계 스테이지 아케이드. 경쾌한 8비트 효과음과 패들 반사 각도 제어로 손맛을 살렸습니다.</p>
+          <div class="chips"><span>HTML5 Canvas</span><span>8-bit Audio</span><span>3 Stages</span></div>
+          <div class="actions">
+            <a class="btn btn-amber" href="my-arcade/game.html" target="_blank">▶ 플레이</a>
+            <details class="keys"><summary>⌨ 조작 키</summary>
+              <p><kbd>←</kbd><kbd>→</kbd>/마우스 패들 · <kbd>Space</kbd> 발사 · <kbd>P</kbd> 일시정지</p></details>
+          </div>
+        </div>
+      </article>
     </div>
-  </article>
+  </section>
+
+  <section class="wrap section" id="more">
+    <div class="section-head">
+      <div><span class="eyebrow pink">MORE WORKS</span><h2>다른 게임과 HTML 실험작</h2></div>
+      <span class="muted">스포츠 게임부터 꾸미기 도구, 자기소개까지</span>
+    </div>
+    <div class="more-grid">
+      <a class="mcard golf" href="my-arcade/golf.html" target="_blank">
+        <div class="thumb"><span>⛳</span></div>
+        <div class="mrow"><h3>3D 골프</h3><span class="open">열기 →</span></div>
+        <p>9홀 3인칭 골프, 파워·휨 게이지로 정교한 샷</p>
+      </a>
+      <a class="mcard archery" href="my-arcade/archery.html" target="_blank">
+        <div class="thumb"><span>◎</span></div>
+        <div class="mrow"><h3>3D 양궁</h3><span class="open">열기 →</span></div>
+        <p>마우스로 조준해 시위를 당겨 쏘는 시네마틱 양궁</p>
+      </a>
+      <a class="mcard card" href="크리스마스카드/card-maker/index.html" target="_blank">
+        <div class="thumb"><span>✦</span></div>
+        <div class="mrow"><h3>크리스마스 카드</h3><span class="open">열기 →</span></div>
+        <p>에메랄드·버건디·실버 3종 스타일 카드 꾸미기</p>
+      </a>
+      <a class="mcard intro" href="first-test/intro.html" target="_blank">
+        <div class="thumb"><span>☺</span></div>
+        <div class="mrow"><h3>자기소개</h3><span class="open">열기 →</span></div>
+        <p>AI로 업무 자동화를 배우는 직장인의 첫 이야기</p>
+      </a>
+    </div>
+  </section>
 </main>
 
-<footer>Made with Claude Code · 2026</footer>
+<footer class="wrap footer">
+  <span class="mono muted">Made with Claude Code · 2026</span>
+  <span><a href="first-test/index.html" target="_blank">첫 실습 인사 페이지</a>
+  <a class="mono cyan" href="https://github.com/moonshane80/my-arcade" target="_blank" rel="noopener">GitHub · my-arcade ↗</a></span>
+</footer>
 <script src="script.js"></script>
 </body>
 </html>

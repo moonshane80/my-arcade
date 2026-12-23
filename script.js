@@ -1,3 +1,14 @@
-// 포트폴리오 페이지 스크립트
-// 원래 index.html(구 portfolio.html)에는 인라인 스크립트가 없었습니다.
-// 앞으로 페이지 동작을 추가할 때 이 파일에 작성하세요.
+// 미리보기 맞춤: data-fit이 붙은 미리보기는 게임을 넓은 가상 화면(1100px 폭)으로 띄운 뒤
+// 카드 크기에 맞게 축소해, 게임 화면이 잘리지 않고 통째로 보이게 합니다.
+const VIRTUAL_WIDTH = 1100;
+document.querySelectorAll('.frame[data-fit]').forEach(frame => {
+  const iframe = frame.querySelector('iframe');
+  const fit = () => {
+    const scale = frame.clientWidth / VIRTUAL_WIDTH;
+    iframe.style.width = VIRTUAL_WIDTH + 'px';
+    iframe.style.height = (frame.clientHeight / scale) + 'px';
+    iframe.style.transform = `scale(${scale})`;
+    iframe.style.transformOrigin = '0 0';
+  };
+  new ResizeObserver(fit).observe(frame);
+});
